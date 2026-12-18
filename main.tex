@@ -1,113 +1,581 @@
-\documentclass{amsart}
-
-\usepackage{amsmath}
-\usepackage{amsthm}
-\usepackage{amsfonts}
-\usepackage{latexsym}
-\usepackage{mathtools}
-\usepackage{amssymb}
-\usepackage{tikz}
-
-\numberwithin{equation}{section}
-
-\newcommand{\cat}{\text{cat}}
-\newcommand{\ccat}{\text{ccat}}
-\newcommand{\Int}{\mathrm{Int}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\Nov}{\text{Nov}}
-\newcommand{\grad}{\text{grad}}
-\newcommand{\TC}{\text{TC}}
-\newcommand{\GC}{\text{GC}}
-\newcommand{\MH}{\mathrm{MH}}
-\newcommand{\secat}{\text{secat}}
-
+\documentclass[12pt,reqno]{amsart}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{definition}[theorem]{Definition}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{remark}[theorem]{Remark}
-\newtheorem{example}[theorem]{Example}
-
-\usepackage{docmute}
-\usepackage[
-  unicode,
-  hidelinks,
-  linktoc=all,
-  bookmarksnumbered,
-  hypertexnames=false
-]{hyperref}
-
-\hypersetup{
-  pdftitle={
-    Topological complexity, simplicial volume,
-    and multiplicity of minimizing geodesics
-  },
-  pdfauthor={Kenji Fukushi}
-}
-
-\pdfstringdefDisableCommands{
-  \def\({}
-  \def\){}
-  \def\Sigma{Sigma}
-  \def\times{ x }
-}
-
-\title[Topological complexity and minimizing geodesics]{
-  Topological complexity, simplicial volume,
-  and multiplicity of minimizing geodesics
-}
-
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\GC}{GC}
+\DeclareMathOperator{\TC}{TC}
+\DeclareMathOperator{\cdim}{cd}
+\newcommand{\Met}{\mathcal G_-}
+\newcommand{\R}{\mathbb R}
+\newcommand{\G}{\Gamma}
+\newcommand{\Min}{\mathcal M}
+\title[Geodesic complexity and negative curvature]{Geodesic Complexity of Generic Negatively Curved Metrics}
 \author{Kenji Fukushi}
-
-\subjclass[2020]{Primary 55M30; Secondary 53C22, 53C23, 20J06}
-
-\keywords{Topological complexity, geodesic complexity, simplicial volume,
-bounded cohomology, minimizing geodesics, magnitude homology}
-
+\subjclass[2020]{Primary 55M30; Secondary 53C22, 53C23}
+\keywords{Geodesic complexity, motion planning, negative curvature, minimizing geodesics}
 \date{}
-
 \begin{document}
-
 \begin{abstract}
-We study the multiplicity of minimizing geodesics on connected,
-closed, oriented manifolds admitting negatively curved metrics
-and having dimension at least two. For an open dense set of
-negatively curved metrics, the number of ordered pairs joined
-by the maximal possible number of minimizing geodesics, namely
-twice the dimension of the manifold plus one, is bounded below
-by an explicit positive constant depending only on the dimension
-times the square of the simplicial volume.
-The proof combines a localization formula for the exterior
-canonical class of topological complexity with a quantitative
-seminorm estimate. For this estimate, we establish a norm-controlled
-lifting theorem for bounded cohomology under an amenability
-condition on two-point stabilizers of a coset space.
-The local terms admit an interpretation in minimal-length magnitude
-homology. Independently, we show that geodesic complexity equals
-topological complexity for the same open dense set of metrics.
+Geodesic complexity measures how many continuous rules are needed
+to choose a shortest path between every ordered pair of points.
+We prove that on a closed connected manifold of dimension $n\ge2$
+admitting negative sectional curvature, an open dense set of smooth
+negatively curved metrics has geodesic complexity $2n+1$, equal to
+the unreduced topological complexity. The main step is to construct
+the rules when several shortest paths compete. We show that the locus
+of pairs with exactly $k$ shortest paths has codimension $k-1$ whenever
+nonempty. We use the remaining dimension of each locus to resolve
+ties between paths and obtain a single partition into locally compact
+domains for all multiplicities.
 \end{abstract}
-
 \maketitle
 
-\input{1_introduction.tex}
+\section{Introduction}
 
-\input{2_canonical_classes_and_magnitude_homology.tex}
+Geodesic complexity asks how many continuous rules suffice to
+plan shortest paths. A rule takes an initial point and a destination
+as input. As long as the pair stays in the domain of the rule, small
+changes in the input must produce small changes in the entire path.
+For example, points on a circle that are not antipodal determine a
+unique shorter arc. At an antipodal pair either semicircle will do,
+but the shorter arcs on the two sides have different limits. One can
+use a second rule on the antipodal pairs by choosing an orientation.
 
-\input{3_minimizing_geodesic_nerve.tex}
+Recio-Mitter introduced geodesic complexity in \cite{RM}.
+Requiring the paths to minimize length adds a geometric constraint
+to Farber's motion planning problem. In particular, topological
+complexity gives a lower bound. The familiar dimension bound for
+topological complexity is harder to obtain for shortest paths.
+Even a small open neighborhood of a pair can fail to support a
+continuous rule, as in the circle example. Recio-Mitter asks in
+\cite[Question~1]{RM} when a dimension bound holds for geodesic
+complexity.
 
-\input{4_bounded_lifting_theorem.tex}
+We consider closed connected smooth manifolds $M$ of dimension
+$n\ge2$ for which the space $\Met(M)$ of smooth metrics of strictly
+negative sectional curvature is nonempty. We give this space the
+$C^\infty$ topology. We count the number of domains for both
+complexities, so a single global rule has complexity one.
 
-\input{5_quantitative_estimates.tex}
+\begin{theorem}\label{main}
+There is an open dense subset $\mathcal R\subset\Met(M)$ such that
+for every $g\in\mathcal R$,
+\[
+                 \GC(M,g)=\TC(M)=2n+1 .
+\]
+\end{theorem}
 
-\input{6_generic_metrics_and_geodesic_complexity.tex}
+No orientability assumption is needed. The topological value follows
+from Dranishnikov's theorem \cite{D}. Our task is to attain that value
+using minimizing geodesics. There are two distinct issues. First,
+one needs to know how the set of shortest paths changes as both
+endpoints move. Second, even on a set where their number is constant,
+the paths can be permuted by continuation around loops. Local
+enumerations need not supply a global choice.
 
-\input{7_localization_theorem.tex}
+Mescher and Stegemeyer study this second issue using the structure
+of cut loci. Their bound in \cite[Theorem~6.2]{H} concerns a fixed
+initial point and a stratification with trivial coverings. For the
+total cut locus, \cite[Theorem~3.2]{F} bounds complexity by one plus
+a sum of sectional categories when the restricted exponential maps
+in a locally compact decomposition are fibrations. In our setting the
+minimizing paths over each exact multiplicity locus form a covering.
+Estimating its cost separately for each multiplicity would leave a
+sum of costs. We construct domains that can be used across different
+multiplicities.
 
-\input{8_further_remarks.tex}
+There is substantial earlier work on the geometry of competing
+geodesics. Kupka, Peixoto and Pugh \cite{K} study focal stability
+and the multiplicity of geodesics of prescribed length. We make
+no novelty claim for the numerical multiplicity bound. For the
+relation between the singularities of distance to a closed set and
+minimizing geodesics, see Mantegazza and Mennucci
+\cite[Remark~3.6]{MM}. A different source of singularities is
+conjugacy. For example, Barilari, Boscain, Charlot and Neel
+\cite[Theorem~5]{B} study generic metrics in dimensions at most five
+with a fixed initial point. Here negative curvature excludes conjugacy.
+We need the ranks of length differences at simultaneous minima
+with \emph{both} endpoints variable, in arbitrary dimension. We give
+a direct perturbation proof for precisely these configurations.
 
-\bibliographystyle{plain}
-\bibliography{references}
+Write $N=2n$. The proof assigns a pair with $k$ minimizing paths
+an initial index $k-1$. For generic metrics this is the codimension
+of its multiplicity locus. To choose among the $k$ paths we compare
+auxiliary functions on their labels. Each independent equality of
+values increases the index by one. General position keeps the total
+index at most $N$. The key observation is that along a level set
+of this index neither the list of candidates nor their comparisons
+can change locally. This gives $N+1$ domains with continuous choices.
 
+\section{Preliminaries}
+Theorem and definition numbers in citations refer to
+the arXiv versions listed in the references.
+
+
+Put $B=M\times M$ and give $PM=C([0,1],M)$ the uniform topology.
+Let $e:PM\to B$ be evaluation at the two endpoints. For a metric
+$g$, write $G_gM$ for the subspace of paths satisfying
+\[
+ d_g(\gamma(s),\gamma(t))
+   = |s-t|\,d_g(\gamma(0),\gamma(1))\qquad (s,t\in[0,1]).
+\]
+These are the constant-speed minimizing geodesics, including the
+constant paths. A geodesic planner on $A\subset B$ is a continuous
+section of $e:G_gM\to B$ over $A$ with its subspace topology.
+
+\begin{definition}
+The number $\GC(M,g)$ is the least number of pairwise disjoint,
+locally compact subsets partitioning $B$ on each of which a
+geodesic planner exists, or infinity if no finite partition exists.
+The number $\TC(M)$ is the least size of an open cover of $B$
+admitting sections of $e:PM\to B$ on its members.
+\end{definition}
+
+Our $\GC$ is one more than the invariant in
+\cite[Definition~1.7]{RM}. We recall why the difference in the
+types of domains still permits comparison.
+
+\begin{lemma}\label{lower}
+For every $g\in\Met(M)$ we have $2n+1=\TC(M)\le\GC(M,g)$.
+\end{lemma}
+\begin{proof}
+A locally compact subset $A$ of $B$ is closed in an open neighborhood
+$U$. Indeed, each point has a relatively open neighborhood in $A$
+with compact closure in $A$. The corresponding ambient open set
+meets $\overline A$ only in $A$, and one takes the union of these
+open sets. A planner on $A$ gives a homotopy between the projections
+on $A$. Prescribe this homotopy on $A\times[0,1]$ and the projections
+at times zero and one on $U$. This defines a continuous map on a
+closed subset of $U\times[0,1]$. Since $M$ is a metrizable absolute
+neighborhood retract, the map extends to an open neighborhood.
+Compactness of the time interval gives an open $V$ containing $A$
+with $V\times[0,1]$ in that neighborhood. By adjunction this gives
+an ordinary planner on $V$. Enlarging each domain this way proves
+the inequality.
+
+By Cartan--Hadamard the universal cover is contractible, so $M$ is
+a finite classifying space for $\G=\pi_1(M)$. Its dimension gives
+$\cdim_{\mathbb Z}\G\le n$, and $H^n(M;\mathbb F_2)\ne0$ gives
+the reverse inequality, including in the nonorientable case.
+The group is torsion-free by finite cohomological dimension.
+By compactness the curvature is bounded above by a negative
+constant. The universal cover is therefore Gromov hyperbolic by
+curvature comparison, and the proper cocompact deck action makes
+$\G$ a hyperbolic group by the \v{S}varc--Milnor lemma.
+Centralizers of nonidentity elements in a torsion-free hyperbolic
+group are infinite cyclic. Thus \cite[Theorem~3.2]{D} applies
+since $n\ge2$. It gives $2n$ in the reduced convention, as required.
+\end{proof}
+
+We will use the same finite-dimensional transversality argument
+twice. We state it for open domains so that the parameters and the
+points need not range over a product of compact sets.
+
+\begin{lemma}\label{sard}
+Let $W$ be open in a finite-dimensional real vector space, $Y$ a
+second-countable smooth manifold without boundary, and
+$\Omega\subset W\times Y$ open. Suppose $F:\Omega\to\R^m$ is a
+smooth submersion and $D\subset\R^m$ a linear subspace.
+For a residual dense set of $w\in W$, the slice $F(w,\cdot)$ on
+$\Omega_w$ is transverse to $D$.
+\end{lemma}
+\begin{proof}
+Pass to the quotient by $D$ and write $H$ for the resulting map.
+On the smooth manifold $H^{-1}(0)$ the projection to $W$ has
+surjective derivative precisely where $d_YH$ is onto. Indeed, a
+parameter vector $u$ lifts to a tangent vector if and only if
+$-d_WH(u)$ belongs to the image of $d_YH$, and $dH$ is onto.
+Sard's theorem makes the critical values a null set. They are
+a countable union of compact null sets by exhausting the closed
+critical set in the zero manifold by compact sets. Their complement
+is residual and dense.
+\end{proof}
+
+\section{Minimizing geodesics on negatively curved manifolds}\label{geo}
+
+Let $p:X\to M$ be the universal covering, with deck group $\G$
+acting on the left. We denote the lifted distance by $\widetilde d_g$.
+For $b=(x,y)$ choose lifts $u,v$ of $x,y$. For $a\in\G$ put
+\[
+ L_a^g(u,v)=\widetilde d_g(u,av),\qquad
+ m_g(u,v)=d_g(pu,pv).
+\]
+The lifted metric is complete. By Cartan--Hadamard there is a
+unique geodesic segment from $u$ to $av$ and it minimizes length.
+Let $\gamma_a^g(u,v)$ denote its projection, parametrized on
+$[0,1]$ with constant speed. Every geodesic from $x$ to $y$ lifts
+uniquely once its starting point is fixed, and the lifted endpoint
+determines $a$. In particular
+\begin{equation}\label{min}
+ m_g(u,v)=\min_{a\in\G} L_a^g(u,v).
+\end{equation}
+A label is called active if it realizes this minimum. At $x=y$
+only the unique label with $av=u$ is active.
+
+Changing lifts to $(cu,dv)$ replaces $a$ by $cad^{-1}$.
+To compare labels without fixing lifts globally, use the smooth
+covering $q:E\to B$ given by
+\[
+ E=(X\times X\times\G)/(\G\times\G),\qquad
+ (c,d)(u,v,a)=(cu,dv,cad^{-1}).
+\]
+Local lifts on the two factors identify this covering with a product
+with the discrete set $\G$. The action preserves length and the
+projected path. Thus length defines a continuous function on $E$,
+and we denote the subset of active labels by $Z_g$. Write
+$\Min_g(b)=Z_g\cap q^{-1}(b)$ and $k_g(b)=|\Min_g(b)|$.
+
+For clarity, the dependence on endpoints follows from the map
+\[
+ (u,\xi)\longmapsto (u,\exp^{\widetilde g}_u\xi)
+       \quad\text{from }TX\text{ to } X\times X.
+\]
+It is bijective and its vertical derivative in the second component
+is invertible by absence of conjugate points. Thus it is a
+diffeomorphism. Evaluating the exponential at $t\xi$ gives smooth
+dependence of the segment even at coinciding lifted endpoints.
+Consequently projection defines a continuous map $E\to PM$,
+whose restriction to $Z_g$ lands in $G_gM$. Length is the norm
+of $\xi$, smooth away from $\xi=0$.
+
+These facts hold smoothly with parameters in any smooth
+finite-dimensional family in $\Met(M)$, by smooth dependence of
+the geodesic equation and the inverse function theorem with
+parameters. We also need continuity of endpoint derivatives under
+$C^\infty$ convergence of metrics. On compact coordinate sets the
+lifted geodesic vector fields then converge in $C^\infty$. Along
+a fixed finite segment, continuous dependence for the flow and its
+variational equation gives local $C^1$ convergence of the exponential
+maps. The inverse maps converge locally in $C^1$ by stability of a
+nonsingular local inverse, which here agrees with the unique global
+inverse. Thus off $u=av$ the length and its endpoint differential
+vary continuously with the metric and endpoints.
+
+\begin{lemma}\label{finite}
+Fix $g_0\in\Met(M)$ and a compact $K\subset X$ with $p(K)=M$.
+A finite set $F\subset\G$ contains every active label over $K\times K$
+for every metric in a neighborhood of $g_0$. For fixed $g$, near
+each $b\in B$ all active labels lie on the sheets active at $b$.
+In particular $Z_g$ is compact and $k_g$ is upper semicontinuous.
+\end{lemma}
+\begin{proof}
+Such a $K$ is obtained from finitely many lifted closed coordinate
+balls covering $M$ downstairs. For metrics near $g_0$ all distances,
+upstairs and downstairs, are bounded above and below by the
+corresponding distances for $g_0$ times $C$ and $C^{-1}$,
+respectively, with $C$ fixed. An active label satisfies
+\[
+ \widetilde d_{g_0}(u,av)\le C^2\operatorname{diam}_{g_0}M.
+\]
+The closed neighborhood of $K$ of this radius is compact by
+Hopf--Rinow. Proper discontinuity allows only finitely many $aK$
+to meet it. The image of $K\times K\times F$ in $E$ contains
+$Z_g$, which is closed by \eqref{min}, proving compactness.
+In an evenly covered neighborhood of $b$, the union of the sheets
+through $\Min_g(b)$ is open in $E$. The part of $Z_g$ outside this
+union is compact and its projection misses $b$. Shrinking the
+neighborhood proves the remaining assertions.
+\end{proof}
+
+\section{Generic metrics and geodesic multiplicity}
+
+The smooth symmetric two-tensors on $M$ form a Fr\'echet space
+with seminorms given by uniform bounds on successive covariant
+derivatives for a background metric. On compact $M$ this gives
+the Whitney $C^\infty$ topology. Positivity is open in $C^0$
+and strict negativity of sectional curvature is open among metrics
+in $C^2$ by compactness of the Grassmann bundle. Hence $\Met(M)$
+is open in this Fr\'echet space and is a Baire space. A residual
+set contains a countable intersection of open dense sets.
+
+For an ordered list $S=(a_0,\ldots,a_{k-1})$ of distinct labels,
+$k\ge2$, define the length differences
+\[
+ D_S^g=(L_{a_i}^g-L_{a_0}^g)_{1\le i<k}.
+\]
+At a simultaneous minimum of $S$ all lengths in this list are
+positive, so the map is smooth nearby. Its zeros alone need not
+be minima.
+
+\begin{definition}
+A metric is regular if, whenever all labels of $S$ are active,
+the endpoint differential of $D_S^g$ has rank $k-1$.
+\end{definition}
+
+The definition is invariant under changes of lifts. Changing the
+reference label amounts to an invertible linear change of differences.
+Moreover, full rank for all active labels at a pair implies full
+rank for each sublist, by choosing its reference label first and
+discarding rows.
+
+\begin{lemma}\label{variation}
+At a simultaneous minimum of $S$ for $g$, there are $k-1$ smooth
+symmetric two-tensors $h_i$ such that the derivative at $s=0$ of
+\[
+ s\longmapsto D_S^{g+\sum_{i=1}^{k-1}s_i h_i}(u,v)
+\]
+is invertible.
+\end{lemma}
+\begin{proof}
+Write $\gamma_i$ for the projected minimizing segments in unit
+speed on $[0,\ell]$. Their interiors are pairwise disjoint.
+Indeed, at a common interior point the two parameters would agree,
+both being the distance from the initial point. Following one
+segment up to that point and the other thereafter would still
+minimize length. A minimizing path cannot have a corner, by local
+uniqueness in a convex normal neighborhood. The velocities therefore
+agree, and uniqueness for the geodesic equation contradicts the
+distinct labels.
+
+For each $i\ge1$ choose a small ball around an interior point of
+$\gamma_i$ missing the images of all the other segments, including
+$\gamma_0$. Take $h_i=\rho_i g$ for a smooth nonnegative function
+supported there and positive at the chosen point. The first variation
+with the lifted endpoints fixed satisfies
+\begin{equation}\label{first}
+ \left.\frac{d}{ds}\right|_{0}L_{a_j}^{g+s h_i}(u,v)
+  =\frac12\int_0^\ell h_i(\dot\gamma_j,\dot\gamma_j)\,dt .
+\end{equation}
+Indeed, parametrize the varying segments on the same interval.
+In differentiating the length integral the curve variation at $s=0$ contributes
+\[
+ \int_0^\ell g(\nabla_t V,\dot\gamma_j)\,dt.
+\]
+Integration by parts gives zero since the variation field $V$
+vanishes at the endpoints and $\gamma_j$ is geodesic. The explicit
+metric derivative gives \eqref{first}. Thus the matrix of derivatives
+of the differences is diagonal with positive diagonal entries.
+\end{proof}
+
+\begin{proposition}\label{regular}
+The regular metrics form an open dense, hence residual, subset
+$\mathcal R$ of $\Met(M)$.
+\end{proposition}
+\begin{proof}
+Fix $g_0$ and use $K,F$ from Lemma~\ref{finite}. It suffices to
+treat the finitely many subsets $S\subset F$ of size at least two,
+ordered once and for all. On $K\times K$ put
+\[
+ \delta_S^g=\max_{a\in S}(L_a^g-m_g),\qquad
+ C_S=\{\delta_S^{g_0}=0\}.
+\]
+The functions are nonnegative and converge uniformly to
+$\delta_S^{g_0}$ as $g\to g_0$, by the distance comparison in
+Lemma~\ref{finite} with $C\to1$. Each $C_S$ is compact. If empty,
+it remains empty for nearby metrics.
+
+For each point of a nonempty $C_S$, use Lemma~\ref{variation} to
+choose directions at $g_0$. Their determinant stays nonzero on an
+open endpoint neighborhood with compact closure in $X\times X$,
+chosen small enough that the lengths stay positive and the determinant
+stays nonzero even on the closure. Cover $C_S$ by finitely many
+such neighborhoods and write $O_S$ for their union. Form a single
+finite-dimensional space $V$ spanned by the chosen directions for
+all $S$. On a sufficiently small open ball $W$ about zero in $V$,
+the metrics $g_0+h$ remain negatively curved and satisfy the uniform
+label bound. Smooth dependence and compactness of the chosen
+closures ensure that
+\[
+ W\times O_S\longrightarrow\R^{|S|-1},\qquad
+ (h,z)\longmapsto D_S^{g_0+h}(z)
+\]
+is a submersion in the parameter variables. Shrinking $W$ further
+ensures that every simultaneous minimum in $K\times K$ lies in
+$O_S$, since on its compact complement there is a positive gap
+unless the complement is empty.
+
+Apply Lemma~\ref{sard} with target subspace $\{0\}$ to each of these
+maps. The domains in the endpoint variables are open in $X\times X$,
+so no smoothness of the boundary of $K$ is required. A dense set of
+parameters works for all lists at once. Every pair has lifts in
+$K\times K$, proving density since $h$ can be arbitrarily small.
+
+For openness let nonregular $g_j$ converge to $g$. Using the finite
+list for a neighborhood of $g$, pass to a subsequence with one
+offending $S$ and witnessing lifts converging in $K\times K$.
+All its labels remain active in the limit by continuity, so their
+lengths are positive there. The endpoint differentials converge,
+and rank less than $|S|-1$ is a closed condition. Thus $g$ is
+nonregular even if new labels become active at the limit.
+\end{proof}
+
+\begin{proposition}\label{strata}
+For $g\in\mathcal R$ each nonempty set
+$B_k=\{b\in B:k_g(b)=k\}$ is a locally closed smooth embedded
+submanifold of dimension $N-k+1$. In particular $k_g\le N+1$.
+\end{proposition}
+\begin{proof}
+The unique-minimum locus is open by Lemma~\ref{finite}. At a point
+of $B_k$ for $k\ge2$, take local lifts and list its active labels
+as $S$. Nearby only these labels can minimize. Since at least one
+always minimizes, exactly $k$ do so precisely where $D_S^g=0$.
+Regularity and the implicit function theorem give the dimension
+and embedding. Local closedness also follows from upper
+semicontinuity. The rank cannot exceed $N$.
+\end{proof}
+
+\section{Geodesic complexity}
+
+Fix $g\in\mathcal R$ and abbreviate $\Min_g(b)$ to $\Min(b)$ and
+$k_g(b)$ to $k(b)$. Over $B_k$ the active labels form a $k$-sheeted
+covering. Indeed, in the neighborhood from Lemma~\ref{finite}, all
+$k$ sheets must persist at points of $B_k$. A continuous choice
+on all of $B_k$ would give a section of this covering. The degree
+of a covering alone cannot guarantee such a section, as the double
+cover $z\mapsto z^2$ of the circle illustrates.
+
+We will assign to each label $z\in E$ a vector
+\[
+               f(z)=(f_0(z),\ldots,f_N(z))\in\R^{N+1}
+\]
+and choose the lexicographically least vector among the active
+labels. Even for distinct vectors this rule can change discontinuously
+when two first coordinates become equal. We therefore keep track of
+the number of distinct values in each coordinate.
+
+For any tuple of smooth functions $f$ define
+\[
+ r_j(b)= k(b)-\#\{f_j(z):z\in\Min(b)\},\qquad
+ r(b)=\sum_{j=0}^N r_j(b).
+\]
+For instance, three equal values in a coordinate contribute two
+to $r_j$, since imposing the equality requires two independent
+equations. The following choice makes this count compatible with
+the dimension of each multiplicity locus.
+
+\begin{lemma}\label{ties}
+There are smooth functions $f_0,\ldots,f_N$ on $E$ such that
+\begin{equation}\label{budget}
+                r(b)\le N-k(b)+1\qquad(b\in B).
+\end{equation}
+\end{lemma}
+\begin{proof}
+First construct a finite-dimensional space $P$ of smooth real
+functions on $E$ such that for every $b$ the evaluation
+\[
+                  P\longrightarrow\R^{\Min(b)}
+\]
+is onto. For a fixed $b$ take an evenly covered open neighborhood
+$U$ in which all active labels lie on the sheets through $\Min(b)$.
+Choose a smooth bump function on $U$ supported in a compact subset
+of $U$ and equal to one on a smaller neighborhood $U'$ of $b$.
+On each of the indicated sheets separately pull back this function
+and extend it by zero to the rest of $E$. At every point of $U'$
+these functions prescribe arbitrary values on all the indicated
+sheets, hence on any subset still active there. Finitely many such
+$U'$ cover the compact base $B$. Their functions span the desired
+space $P$.
+
+For each nonempty $B_k$ use a countable cover by relatively open
+sets $T$ on which the active labels are enumerated by smooth local
+sections $z_1,\ldots,z_k$. These are restrictions of covering
+sheets, and $T$ is a smooth manifold by Proposition~\ref{strata}.
+The evaluation map
+\[
+ \begin{split}
+ P^{N+1}\times T&\longrightarrow(\R^k)^{N+1},\\
+ (f,b)&\longmapsto
+    \big((f_j(z_i(b)))_{i=1}^k\big)_{j=0}^N
+ \end{split}
+\]
+is a smooth submersion since each component function can be varied
+independently in $P$.
+
+For each $j$ choose a partition $\mathcal P_j$ of $\{1,\ldots,k\}$.
+Let $D$ be the linear subspace requiring values in each block of
+$\mathcal P_j$ to agree in coordinate $j$. Different blocks are
+allowed to have the same value. There is one free value per block,
+so
+\[
+             \operatorname{codim}D
+               =\sum_{j=0}^N(k-|\mathcal P_j|).
+\]
+Apply Lemma~\ref{sard} for each such choice. There are only finitely
+many partitions for a fixed $k$ and countably many charts in total.
+By the Baire theorem a single tuple in $P^{N+1}$ gives transversality
+in every case. A transverse slice misses $D$ whenever its codimension
+exceeds $\dim T$. At $b\in T$ take the actual partitions into equal
+values. The slice meets their $D$ at $b$ and its codimension is
+$r(b)$. Proposition~\ref{strata} gives \eqref{budget}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use the functions of Lemma~\ref{ties}. Distinct active labels at
+$b$ have distinct vectors, since an identical pair would contribute
+at least one in every coordinate, giving $r(b)\ge N+1$.
+Thus there is a unique label $\sigma(b)$ with least vector in
+lexicographic order. Define
+\[
+ c(b)=k(b)-1+r(b),\qquad A_i=\{b:c(b)=i\}\quad(0\le i\le N).
+\]
+By \eqref{budget} these disjoint sets cover $B$.
+
+Fix $b$ and work in an evenly covered neighborhood where only
+sheets active at $b$ can occur. Shrink it so that all strict
+comparisons of the values of each $f_j$ on these finitely many
+sheets at $b$ retain their signs. At a nearby $b'$ some labels may
+disappear. In any coordinate, a block of equal values at $b$ can
+lose members or split, but members of different blocks cannot
+acquire equal values. A block of size $s$ contributes $s-1$ to
+$r_j(b)$. If $t$ members survive in $a$ blocks, their contribution
+is $t-a\le s-1$, including when $t=a=0$. Therefore
+\[
+           k(b')\le k(b),\qquad r_j(b')\le r_j(b)
+                       \quad(0\le j\le N).
+\]
+In particular $c$ is upper semicontinuous. Each $A_i$ is the
+intersection of the closed set $\{c\ge i\}$ with the open set
+$\{c<i+1\}$, hence locally closed and locally compact in $B$.
+
+If $b,b'\in A_i$ all the preceding inequalities must be equalities.
+All labels persist, and a split of any block would strictly decrease
+the corresponding $r_j$. Thus all equalities persist as well.
+Together with the strict comparisons this fixes the lexicographic
+order throughout the neighborhood relative to $A_i$. Consequently
+$\sigma|_{A_i}$ locally agrees with one covering sheet and is
+continuous. The definition by functions on $E$ makes the choices
+independent of the local enumeration.
+
+Composing $\sigma|_{A_i}$ with the continuous map from $Z_g$ to
+$G_gM$ in Section~\ref{geo} gives a planner on $A_i$. Discarding empty
+sets gives $\GC(M,g)\le N+1$. Lemma~\ref{lower} gives equality,
+and Proposition~\ref{regular} supplies the asserted open dense set.
+\end{proof}
+
+\begin{thebibliography}{9}
+\raggedright
+\newcommand{\pre}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\bibitem{B} D. Barilari, U. Boscain, G. Charlot and R. W. Neel,
+\emph{On the heat diffusion for generic Riemannian and sub-Riemannian structures},
+Int. Math. Res. Not. IMRN, \href{https://doi.org/10.1093/imrn/rnw141}{doi:10.1093/imrn/rnw141},
+\pre{1310.0911v2}.
+\bibitem{D} A. Dranishnikov,
+\emph{On topological complexity of hyperbolic groups},
+Proc. Amer. Math. Soc. \textbf{148} (2020), 4547--4556,
+\pre{1904.06720v1}.
+\bibitem{K} I. Kupka, M. Peixoto and C. Pugh,
+\emph{Focal stability of Riemann metrics},
+J. Reine Angew. Math. \textbf{593} (2006), 31--72,
+\href{https://doi.org/10.1515/CRELLE.2006.029}{doi:10.1515/CRELLE.2006.029}.
+\bibitem{MM} C. Mantegazza and A. C. Mennucci,
+\emph{Hamilton--Jacobi equations and distance functions on Riemannian manifolds},
+Appl. Math. Optim. \textbf{47} (2002), 1--25,
+\pre{math/0201296v1}.
+\bibitem{H} S. Mescher and M. Stegemeyer,
+\emph{Geodesic complexity of homogeneous Riemannian manifolds},
+Algebr. Geom. Topol. \textbf{23} (2023), 2221--2270,
+\pre{2105.09215v4}.
+\bibitem{F} S. Mescher and M. Stegemeyer,
+\emph{Geodesic complexity via fibered decompositions of cut loci},
+J. Appl. Comput. Topol. \textbf{7} (2023), 397--425,
+\pre{2206.07691v2}.
+\bibitem{RM} D. Recio-Mitter,
+\emph{Geodesic complexity of motion planning},
+J. Appl. Comput. Topol. \textbf{5} (2021), 141--178,
+\pre{2002.07693v3}.
+\end{thebibliography}
 \end{document}
